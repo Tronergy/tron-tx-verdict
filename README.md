@@ -12,8 +12,11 @@ It is read-only. It cannot sign, broadcast or hold keys. No API key, no runtime 
 ## Install
 
 ```sh
-npm install tron-tx-verdict     # Node.js 22 or later
-pip install tron-tx-verdict     # Python 3.9 or later
+# Node.js 22 or later
+npm install https://github.com/Tronergy/tron-tx-verdict/releases/download/v0.1.0/tron-tx-verdict-0.1.0.tgz
+
+# Python 3.9 or later
+pip install tron-tx-verdict
 ```
 
 Both give the same results. The Python names are in the [Python README](https://github.com/Tronergy/tron-tx-verdict/blob/main/python/README.md).
