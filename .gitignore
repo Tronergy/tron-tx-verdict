@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.tgz
+.stryker-tmp/
+reports/
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.hypothesis/
+
+uv.lock

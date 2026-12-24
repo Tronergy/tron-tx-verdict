@@ -1,0 +1,11 @@
+{
+  "testRunner": "command",
+  "commandRunner": { "command": "PROPERTY_RUNS=300 node --test --test-force-exit test/payout.property.test.ts test/verdicts.test.ts test/vectors.test.ts" },
+  "mutate": ["src/payout.ts", "src/payment.ts", "src/node.ts", "src/codec.ts"],
+  "ignorePatterns": ["python", "dist"],
+  "reporters": ["clear-text", "json"],
+  "clearTextReporter": { "allowColor": false, "logTests": false, "reportTests": false },
+  "coverageAnalysis": "off",
+  "timeoutMS": 20000,
+  "tempDirName": ".stryker-tmp"
+}

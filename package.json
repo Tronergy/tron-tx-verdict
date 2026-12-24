@@ -1,0 +1,59 @@
+{
+  "name": "tron-tx-verdict",
+  "version": "0.1.0",
+  "description": "Check a TRON transaction before you act on money: is it safe to resend a payout, and did this USDT (TRC-20) or TRX payment really arrive? Read-only, no API key.",
+  "keywords": [
+    "tron",
+    "trx",
+    "trc20",
+    "usdt",
+    "transaction",
+    "transaction-status",
+    "confirmation",
+    "verify-payment",
+    "payout",
+    "double-spend",
+    "tronweb",
+    "trongrid",
+    "walletsolidity"
+  ],
+  "homepage": "https://github.com/Tronergy/tron-tx-verdict#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tronergy/tron-tx-verdict.git"
+  },
+  "bugs": "https://github.com/Tronergy/tron-tx-verdict/issues",
+  "license": "MIT",
+  "author": "Tronergy (https://tronergy.io)",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "test:live": "LIVE=1 node --test test/live.test.ts",
+    "vectors": "node test/generate-vectors.ts",
+    "mutation": "stryker run",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "^10.2.0",
+    "@types/node": "^22.20.8",
+    "fast-check": "^5.0.1",
+    "typescript": "^7.1.2"
+  }
+}

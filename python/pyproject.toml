@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tron-tx-verdict"
+version = "0.1.0"
+description = "Check a TRON transaction before you act on money: is it safe to resend a payout, and did this USDT (TRC-20) or TRX payment really arrive? Read-only, no API key."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Tronergy", email = "tronergy.io@gmail.com" }]
+keywords = ["tron", "trx", "trc20", "usdt", "transaction", "transaction-status", "confirmation", "verify-payment", "payout", "double-spend", "tronpy", "trongrid"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Office/Business :: Financial",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/Tronergy/tron-tx-verdict"
+Changelog = "https://github.com/Tronergy/tron-tx-verdict/blob/main/CHANGELOG.md"
+Issues = "https://github.com/Tronergy/tron-tx-verdict/issues"
+
+[dependency-groups]
+dev = ["pytest", "hypothesis", "mypy"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "README.md", "LICENSE"]
+
+[tool.mypy]
+strict = true
+packages = ["tron_tx_verdict"]
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
