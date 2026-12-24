@@ -71,7 +71,7 @@ failed with OUT_OF_ENERGY in solidified block 89149010; this is final, a new pay
 
 ## Payout: when may I pay again?
 
-Save the signed transaction **before** the first broadcast. With tronpy:
+Save the signed transaction **before** the first broadcast. With tronpy 0.7 or later (it needs Python 3.11):
 
 ```python
 txn = client.trx.transfer(sender, receiver, amount).build().sign(key)
@@ -89,6 +89,8 @@ elif result.verdict == "confirmed_failed":
 # pending and unknown: do nothing, ask again later
 ```
 
+**tronpy 0.6 and older** leave `raw_data_hex` out of `to_json()`, and `payout_verdict` refuses that with a `TypeError`. There, save `txn.txid`, `txn.to_json()["raw_data"]["expiration"]` and the block number described below the table.
+
 | `verdict` | Meaning | `safe_to_rebuild` |
 | --- | --- | --- |
 | `confirmed_success` | In a solidified block, and it succeeded | false |
@@ -97,7 +99,7 @@ elif result.verdict == "confirmed_failed":
 | `expired_never_included` | It is in no block and can never be in one | **true** |
 | `unknown` | A node failed, or the nodes disagree. `evidence` tells which one and why. Ask again later | false |
 
-**No signed transaction saved?** Give `txid`, `expiration` (milliseconds) and `from_block`. `from_block` is the head block number that you saved before the first broadcast. If it is too high, the block that holds the payment is not read, so never guess it.
+**No signed transaction saved?** Give `txid`, `expiration` (milliseconds) and `from_block`. `from_block` is the **solidified** head block number (`/walletsolidity/getnowblock`) that you saved before the first broadcast. The newest block of `/wallet` is not safe here: it can still be replaced. If it is too high, the block that holds the payment is not read, so never guess it.
 
 ## Deposit: did this transaction pay me?
 
@@ -114,7 +116,7 @@ elif result.verdict == "confirmed_failed":
 | `wrong_token` | No transfer of this token in it |
 | `wrong_receiver`, `wrong_sender` | The token moved, but between other addresses |
 | `too_little`, `too_much` | Another amount. `received` has the real one |
-| `node_unavailable` | A node failed or the nodes disagree. Ask again later |
+| `node_unavailable` | A node failed, gave an unclear answer, or the nodes disagree. `error` tells which node and why. Ask again later |
 
 `transfers` holds only the transfers that match token, receiver and sender. `received` is their sum.
 
@@ -142,14 +144,16 @@ The start is the reference block inside the transaction, checked by its hash, or
 ## Limits
 
 - **Record used txids yourself.** The package keeps no state. Without your own unique index on the txid, one payment can be credited twice.
+- **`ok` does not tell whose payment it was.** Everybody can read the txid of a payment on the chain and claim it, also an old one. Give each order its own address, or compare `from_address` with an address that the customer proved to own.
+- **`unknown` can stay.** For example, the reference block was on a fork that lost. Then a person must look.
 - **It trusts your nodes.** There is no guarantee against dishonest nodes. Use two that are run by different parties. One honest node in the list is enough to prevent a wrong `expired_never_included`.
 - **TRX covers plain transfers only.** TRX sent inside a contract call gives `wrong_token`, even if you received it.
 - **Several transfers in one transaction** to the same receiver are listed one by one, and their sum is compared.
 - **One answer is about one transaction.** If you already built a second payment, check that one too.
-- **A scan costs traffic.** It reads whole blocks from each node, one call per block. A transaction with 60 seconds to live needs 20 to 40 blocks, and one block we measured had 317 KB. The limit is `max_blocks` (default 300). One with 24 hours to live spans about 28,800 blocks.
+- **A scan costs traffic.** It reads whole blocks from each node, one call per block. A transaction with 60 seconds to live needs 20 to 40 blocks, and two blocks we measured had 317 KB and 517 KB. The limit is `max_blocks` (default 300). One with 24 hours to live spans about 28,800 blocks.
 - **Old transactions:** the reference block is searched about 9 days back. For older ones, also give `from_block`.
 - **Your own node:** the paths under `/walletsolidity` must be served from solidified data. In java-tron that is the solidity HTTP service, which has its own port. `not_final` also needs `/wallet/gettransactionbyid`.
-- `evidence` holds the node URLs. If yours contain a key, do not log them.
+- `evidence` and `error` hold the node URLs. If yours contain a key, do not log them.
 
 ## Why the usual checks fail
 
@@ -161,7 +165,7 @@ The start is the reference block inside the transaction, checked by its hash, or
 
 ## Who makes this
 
-[Tronergy](https://tronergy.io) makes this package. We rent TRON energy. The package works fully without us and never calls our servers.
+[Tronergy](https://tronergy.io) makes this package. We rent TRON energy. The package works fully without us and never calls our servers. It is not an official TRON or Tether project.
 
 Renting energy does not change any answer here. It helps in one case: the sender has too little energy and too little TRX to pay for the call, which ends in `OUT_OF_ENERGY`. It does not help if the `fee_limit` is too low, because the limit counts rented energy too ([source](https://github.com/tronprotocol/java-tron/blob/d0c6f76fc811345e82d0567b61f4528156345ab5/actuator/src/main/java/org/tron/core/actuator/VMActuator.java#L601-L622)). If you send a few transfers from a wallet that holds TRX, just let the network burn the fee.
 

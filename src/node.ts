@@ -23,7 +23,7 @@ export const isObject = (value: unknown): value is Json =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 const isEmpty = (value: Json): boolean => Object.keys(value).length === 0
 const list = (value: unknown): unknown[] => {
-  if (value === undefined) return []
+  if (value === undefined || value === null) return []
   if (!Array.isArray(value)) throw new NodeError('unreadable answer')
   return value
 }
@@ -159,11 +159,12 @@ function readLog(log: unknown): Log {
 function readOutcome(transaction: Json, info: Json, raw: RawData): Pick<Included, 'outcome' | 'code'> {
   const first = list(transaction.ret)[0]
   const code = isObject(first) && typeof first.contractRet === 'string' ? first.contractRet : ''
-  const receipt = isObject(info.receipt) ? info.receipt.result : undefined
-  if (code === 'SUCCESS' && info.result === undefined && (receipt === 'SUCCESS' || (receipt === undefined && !raw.isSmartContract))) {
+  const failure = info.result ?? undefined
+  const receipt = (isObject(info.receipt) ? info.receipt.result : undefined) ?? undefined
+  if (code === 'SUCCESS' && failure === undefined && (receipt === 'SUCCESS' || (receipt === undefined && !raw.isSmartContract))) {
     return { outcome: 'success', code }
   }
-  if (/^[A-Z_]+$/.test(code) && !['SUCCESS', 'DEFAULT'].includes(code) && info.result === 'FAILED') {
+  if (/^[A-Z_]+$/.test(code) && !['SUCCESS', 'DEFAULT'].includes(code) && failure === 'FAILED') {
     return { outcome: 'failed', code }
   }
   return { outcome: 'unclear', code }

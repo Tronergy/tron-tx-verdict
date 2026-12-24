@@ -85,8 +85,8 @@ function readTarget(input: PayoutInput): Target {
 /** /wallet/broadcasttransaction builds the transaction from raw_data and ignores raw_data_hex. */
 function isConsistent(signedTx: SignedTransaction, target: Target): boolean {
   const { txID, raw_data: rawData } = signedTx
-  if (txID !== undefined && String(txID).toLowerCase() !== target.txid) return false
-  return !isObject(rawData) || rawData.expiration === undefined || rawData.expiration === target.expiration
+  if (txID !== undefined && txID !== null && String(txID).toLowerCase() !== target.txid) return false
+  return !isObject(rawData) || (rawData.expiration ?? target.expiration) === target.expiration
 }
 
 async function observe(node: NodeReader, target: Target): Promise<Observation> {

@@ -27,9 +27,11 @@ export function buildTx(options: {
   contractRet?: string
   from?: string
   to?: string
+  /** More bytes at the end of the TransferContract */
+  tail?: string
 }): SimTx {
-  const { expiration, ref, amount = 5, type = 1, contractRet = 'SUCCESS', from = ALICE, to = BOB } = options
-  const value = bytes(1, from) + bytes(2, to) + (amount === 0 ? '' : int(3, amount))
+  const { expiration, ref, amount = 5, type = 1, contractRet = 'SUCCESS', from = ALICE, to = BOB, tail = '' } = options
+  const value = bytes(1, from) + bytes(2, to) + (amount === 0 ? '' : int(3, amount)) + tail
   const url = Buffer.from('type.googleapis.com/protocol.TransferContract').toString('hex')
   const rawDataHex =
     bytes(1, ref ? ref.number.toString(16).padStart(16, '0').slice(-4) : '0000') +

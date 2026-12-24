@@ -69,6 +69,13 @@ export const payments: PaymentCase[] = [
   one('reverted', 'out of energy, with a log that must not count', state(call('OUT_OF_ENERGY'), { log: [log(ALICE, BOB, 100n)] })),
   one('ok', 'TRX', state(plain(100n), { receipt: {} }), { token: 'TRX' }, { received: '100', count: 1 }),
   one('ok', 'TRX above 2^53', state(plain(BIG), { receipt: {} }), { token: 'TRX', amount: BIG.toString() }),
+  // The tag 98 80 80 80 10 is field 3 plus 2^32. Protobuf 3.25.8 for Java, as in java-tron 4.8.3, reads it as field 3: the real amount is 1.
+  one('node_unavailable', 'TRX with a second amount behind an overlong tag', state(buildTx({ expiration: 1_798_000_060_000, amount: 100, tail: '988080801001' }), { receipt: {} }), { token: 'TRX' }),
+  one('node_unavailable', 'TRX transfer with field number 0', state(buildTx({ expiration: 1_798_000_060_000, amount: 100, tail: '0001' }), { receipt: {} }), { token: 'TRX' }),
+  one('node_unavailable', 'TRX transfer without a readable sender', state(buildTx({ expiration: 1_798_000_060_000, amount: 100, tail: '0801' }), { receipt: {} }), { token: 'TRX' }),
+  one('node_unavailable', 'TRX transfer without a readable receiver', state(buildTx({ expiration: 1_798_000_060_000, amount: 100, tail: '1001' }), { receipt: {} }), { token: 'TRX' }),
+  one('node_unavailable', 'TRX transfer with a receiver that is one byte too long', state(buildTx({ expiration: 1_798_000_060_000, amount: 100, to: `${BOB}00` }), { receipt: {} }), { token: 'TRX' }),
+  one('ok', 'fields that are null count as missing', state(plain(100n), { receipt: { result: null }, result: null, log: null }), { token: 'TRX' }),
   one('wrong_receiver', 'TRX to somebody else', state(plain(100n), { receipt: {} }), { token: 'TRX', to: CAROL }),
   one('wrong_sender', 'TRX from somebody else', state(plain(100n), { receipt: {} }), { token: 'TRX', from: CAROL }),
   one('reverted', 'TRX transfer failed', state(plain(100n, 'FAILED'), { receipt: {} }), { token: 'TRX' }),

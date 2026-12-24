@@ -20,15 +20,24 @@ LIVE=1 python -m pytest tests/test_live.py
 
 ## Mutation testing
 
-StrykerJS changed the TypeScript source in 960 ways on 24 December 2026. The tests found 934 (97.3 %). One of the 26 survivors was a real gap, a node URL with text before `http://`, and got a test. The other 25:
+StrykerJS changed the TypeScript source in 1,001 ways on 24 December 2026. The tests found 977 (97.6 %). The other 24:
 
 | Survivors | Why no test can or needs to find them |
 | --- | --- |
-| 6 texts of node errors in `node.ts` and `payment.ts` | `verifyPayment` answers `node_unavailable` and does not show the text |
-| 7 default values (`codec.ts` 17 and 110, `node.ts` 156, 161 and 169, `payout.ts` 185) | The other value ends in the same branch, for example any text that is not hex |
-| 3 parts of the `T...` address pattern | The checksum refuses the same addresses |
+| 8 default values in `codec.ts`, `node.ts` and `payout.ts` | The other value ends in the same branch, for example any text that is not hex |
+| 2 parts of the answer for an unclear result | Everything that is not `success` or `failed` is treated the same |
+| 4 parts of address patterns | The checksum, or the comparison with the receiver, refuses the same addresses |
 | 2 checks of `candidate > 0` | Block 0 or a negative number gives the same `unknown` |
-| 2 `instanceof NodeError` checks | They only pass on bugs in this package, and no input causes one |
-| 5 type checks and early exits in front of a check that refuses the same input | Same result |
+| 3 `instanceof NodeError` checks | They only pass on bugs in this package, and no input causes one |
+| 5 type checks, early exits and texts in front of code that refuses the same input | Same result |
 
 The Python code is a port. It is tested by the vectors and its own property test, not by mutation.
+
+## One-off checks of the second review
+
+Made on 24 December 2026, before the first release. The scripts are not in the repository.
+
+- 400,000 random `TransferContract` encodings, also broken ones, read by this package and by protobuf-java 3.25.8, the version in java-tron 4.8.3. The review found that Java cuts a field tag to 32 bits, so a sender could show this package a higher TRX amount than the chain paid. Such transactions are now refused, and in this comparison no transaction showed another sender, another receiver or a higher amount.
+- 16,480 recorded answers with random changes: TypeScript and Python gave the same result each time, and no change turned another answer into `ok` or `expired_never_included`.
+- 12 failure stories against [tron-mock-node](https://github.com/Tronergy/tron-mock-node) over HTTP, in both languages.
+- 36 fresh mainnet cases on PublicNode, compared with values read from the blocks and logs by a separate script.

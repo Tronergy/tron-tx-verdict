@@ -95,7 +95,7 @@ class NodeReader:
             raise NodeError(f"HTTP {status}")
         try:
             answer = json.loads(text)
-        except ValueError as error:
+        except (ValueError, RecursionError) as error:
             raise NodeError("unreadable answer") from error
         if not isinstance(answer, dict):
             raise NodeError("unreadable answer")

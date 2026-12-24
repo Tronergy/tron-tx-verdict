@@ -26,6 +26,19 @@ for (const { name, reason, nodes, args, received, count } of payments) {
   })
 }
 
+test('node_unavailable tells which node failed and why, any other reason has no error', async () => {
+  const error = async (name: string) => {
+    const entry = payments.find((payment) => payment.name === name)
+    assert.ok(entry)
+    return (await verifyPayment({ ...entry.args, fetch: paymentFetch(entry.nodes) })).error
+  }
+  assert.equal(await error('one node answers 429'), 'http://node-1: HTTP 429')
+  assert.equal(await error('one node says not found, the other is down'), 'http://node-1: no answer: down')
+  assert.equal(await error('unsolidified lookup returns another transaction'), 'http://node-0: the answer is about another transaction')
+  assert.equal(await error('nodes report different amounts'), 'the nodes disagree')
+  assert.equal(await error('one node is behind'), undefined)
+})
+
 test('transfers tell index, sender, receiver and amount', async () => {
   const both = payments.find(({ name }) => name === 'two transfers are summed and listed')
   const trx = payments.find(({ name }) => name === 'TRX')
@@ -187,6 +200,9 @@ for (const [name, run, message] of [
   ['raw_data_hex cut off', payout({ signedTx: { raw_data_hex: tx.raw_data_hex.slice(0, -2) } }), /not a TRON transaction/],
   ['raw_data_hex cut in a field', payout({ signedTx: { raw_data_hex: tx.raw_data_hex.slice(0, 60) } }), /not a TRON transaction/],
   ['raw_data_hex with an unknown wire type', payout({ signedTx: { raw_data_hex: `0d01${'00'.repeat(5)}` } }), /not a TRON transaction/],
+  ['raw_data_hex with a 32-bit field at the end', payout({ signedTx: { raw_data_hex: `${tx.raw_data_hex}7d0400000000` } }), /not a TRON transaction/],
+  ['raw_data_hex with a field longer than the data', payout({ signedTx: { raw_data_hex: `${tx.raw_data_hex}7a05aa` } }), /not a TRON transaction/],
+  ['raw_data_hex with field number 0', payout({ signedTx: { raw_data_hex: `${tx.raw_data_hex}0001` } }), /not a TRON transaction/],
   ['raw_data_hex with an endless number', payout({ signedTx: { raw_data_hex: `40${'ff'.repeat(12)}` } }), /not a TRON transaction/],
   ['raw_data_hex with a number of 11 bytes', payout({ signedTx: { raw_data_hex: `40${'ff'.repeat(10)}01` } }), /not a TRON transaction/],
   ['raw_data_hex with half a byte', payout({ signedTx: { raw_data_hex: `${tx.raw_data_hex}0` } }), /needs raw_data_hex/],

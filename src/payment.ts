@@ -25,6 +25,8 @@ export type PaymentResult = {
   received?: string
   /** Only the transfers that match token, receiver and, if given, sender. */
   transfers: Transfer[]
+  /** Only with node_unavailable: which node failed and why, or that the nodes disagree. */
+  error?: string
 }
 
 export type PaymentInput = {
@@ -55,7 +57,7 @@ export async function verifyPayment(input: PaymentInput): Promise<PaymentResult>
     answer = await agree(readers, txid, token)
   } catch (error) {
     if (!(error instanceof NodeError)) throw error
-    return { ok: false, reason: 'node_unavailable', transfers: [] }
+    return { ok: false, reason: 'node_unavailable', transfers: [], error: error.message }
   }
   if (answer === 'absent') return { ok: false, reason: 'not_found', transfers: [] }
   if (typeof answer === 'string') return { ok: false, reason: answer, transfers: [] }
@@ -92,15 +94,25 @@ function parseAmount(value: unknown): bigint {
 
 /** One answer for all nodes. A payment is accepted only if every node reports the same. */
 async function agree(readers: NodeReader[], txid: string, token: string | null): Promise<Answer> {
-  const answers = await Promise.all(readers.map((reader) => read(reader, txid, token)))
+  const answers = await askAll(readers, (reader) => read(reader, txid, token))
   if (answers.every((answer) => answer === 'absent')) {
-    const seen = await Promise.all(readers.map((reader) => reader.hasUnsolidifiedTransaction(txid)))
+    const seen = await askAll(readers, (reader) => reader.hasUnsolidifiedTransaction(txid))
     return seen.includes(true) ? 'not_final' : 'absent'
   }
   if (answers.some((answer) => answer === 'absent' || answer === 'not_final')) return 'not_final'
   const [first] = answers
   if (answers.some((answer) => fingerprint(answer) !== fingerprint(first))) throw new NodeError('the nodes disagree')
   return first as Answer
+}
+
+/** Asks all nodes at the same time. If some fail, it reports the first of them in the order of the list. */
+async function askAll<T>(readers: NodeReader[], ask: (reader: NodeReader) => Promise<T>): Promise<T[]> {
+  const answers = await Promise.allSettled(readers.map(ask))
+  return answers.map((answer, index) => {
+    if (answer.status === 'fulfilled') return answer.value
+    if (!(answer.reason instanceof NodeError)) throw answer.reason
+    throw new NodeError(`${readers[index]?.url}: ${answer.reason.message}`)
+  })
 }
 
 const fingerprint = (answer: Answer | undefined): string =>

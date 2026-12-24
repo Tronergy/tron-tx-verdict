@@ -94,6 +94,7 @@ export const stories: [Verdict, Story][] = [
   ['unknown', story('expiration in raw_data was changed', { includedAt: 3 }, {}, {}, (tx) => ({ signedTx: { ...tx, raw_data: { expiration: 1 } } }))],
   ['confirmed_success', story('signedTx without txID and raw_data', { includedAt: 3 }, {}, {}, (tx) => ({ signedTx: { raw_data_hex: tx.raw_data_hex } }))],
   ['confirmed_success', story('txid with 0x and capitals', { includedAt: 3 }, {}, {}, (tx) => ({ ...byTxid(START)(tx), txid: `0x${tx.txID.toUpperCase()}` }))],
+  ['confirmed_success', story('signedTx with null as txID and expiration', { includedAt: 3 }, {}, {}, (tx) => ({ signedTx: { ...tx, txID: null as unknown as undefined, raw_data: { expiration: null } } }))],
   ['unknown', story('nodes report different blocks', { includedAt: 3 }, {}, claims({ includedAt: 4 }))],
   ['unknown', story('nodes report different results', { includedAt: 3 }, {}, { ...claims({ includedAt: 3 }), result: 'OUT_OF_ENERGY' })],
   ['unknown', story('one node contradicts itself about the result', { includedAt: 3 }, {}, { infoFailed: true })],

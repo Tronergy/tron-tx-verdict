@@ -1,6 +1,6 @@
 import re
 from dataclasses import dataclass, field
-from typing import Any, List, Optional, Sequence, Tuple, Union
+from typing import Any, Callable, List, Optional, Sequence, Tuple, TypeVar, Union
 
 from ._codec import format_address, parse_address, parse_txid
 from ._node import Fetch, Included, NodeError, NodeReader, check_nodes, is_whole
@@ -28,10 +28,13 @@ class PaymentResult:
     received: Optional[str] = None
     #: Only the transfers that match token, receiver and, if given, sender.
     transfers: List[Transfer] = field(default_factory=list)
+    #: Only with node_unavailable: which node failed and why, or that the nodes disagree.
+    error: Optional[str] = None
 
 
 _Payment = Tuple[Optional[int], str, str, int]
 _Answer = Union[str, List[_Payment]]
+_T = TypeVar("_T")
 
 
 def verify_payment(
@@ -57,8 +60,8 @@ def verify_payment(
 
     try:
         answer = _agree(readers, txid, token_hex)
-    except NodeError:
-        return PaymentResult(False, "node_unavailable")
+    except NodeError as error:
+        return PaymentResult(False, "node_unavailable", error=str(error))
     if isinstance(answer, str):
         return PaymentResult(False, "not_found" if answer == "absent" else answer)
 
@@ -90,15 +93,25 @@ def _parse_amount(value: Any) -> int:
 
 def _agree(readers: List[NodeReader], txid: str, token: Optional[str]) -> _Answer:
     """One answer for all nodes. A payment is accepted only if every node reports the same."""
-    answers = [_read(reader, txid, token) for reader in readers]
+    answers = _ask_all(readers, lambda reader: _read(reader, txid, token))
     if all(answer == "absent" for answer in answers):
-        seen = [reader.has_unsolidified_transaction(txid) for reader in readers]
+        seen = _ask_all(readers, lambda reader: reader.has_unsolidified_transaction(txid))
         return "not_final" if any(seen) else "absent"
     if "absent" in answers or "not_final" in answers:
         return "not_final"
     if any(answer != answers[0] for answer in answers):
         raise NodeError("the nodes disagree")
     return answers[0]
+
+
+def _ask_all(readers: List[NodeReader], ask: Callable[[NodeReader], _T]) -> List[_T]:
+    answers = []
+    for reader in readers:
+        try:
+            answers.append(ask(reader))
+        except NodeError as error:
+            raise NodeError(f"{reader.url}: {error}") from error
+    return answers
 
 
 def _read(reader: NodeReader, txid: str, token: Optional[str]) -> _Answer:

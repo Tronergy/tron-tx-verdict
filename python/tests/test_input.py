@@ -34,6 +34,8 @@ def no_request(url, body):
         ({"signed_tx": {"raw_data_hex": "0aff"}, "txid": None, "expiration": None}, "not a TRON transaction"),
         ({"signed_tx": {"raw_data_hex": "40ff"}, "txid": None, "expiration": None}, "not a TRON transaction"),
         ({"signed_tx": {"raw_data_hex": "0d01"}, "txid": None, "expiration": None}, "not a TRON transaction"),
+        ({"signed_tx": {"raw_data_hex": "7d0400000000"}, "txid": None, "expiration": None}, "not a TRON transaction"),
+        ({"signed_tx": {"raw_data_hex": "0001"}, "txid": None, "expiration": None}, "not a TRON transaction"),
     ],
 )
 def test_payout_input(change, message):
@@ -61,6 +63,15 @@ def test_payment_input(change, message):
     arguments = {"nodes": NODE, "txid": TXID, "token": USDT, "to": USDT, "amount": 1, "fetch": no_request, **change}
     with pytest.raises(TypeError, match=message):
         verify_payment(**arguments)
+
+
+@pytest.mark.parametrize("text", ["[" * 200_000, '{"a":' * 200_000, "9" * 6000, '{"Error":"合约错误 ❌"}', "\ufeff{}", ""])
+def test_nonsense_from_a_node_never_raises(text):
+    def nonsense(url, body):
+        return 200, text
+
+    assert payout_verdict(NODE, txid=TXID, expiration=5, from_block=5, fetch=nonsense).verdict == "unknown"
+    assert verify_payment(NODE, TXID, USDT, USDT, 1, fetch=nonsense).reason == "node_unavailable"
 
 
 def test_default_fetch_over_real_http():

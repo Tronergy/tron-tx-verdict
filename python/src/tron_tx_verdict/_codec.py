@@ -78,6 +78,9 @@ def _read_fields(data: bytes) -> Dict[int, List[Field]]:
 
     while position < len(data):
         tag = varint()
+        # Protobuf for Java keeps only the low 32 bits of a tag. A longer one could show another amount here than on the chain.
+        if not 8 <= tag <= 0xFFFFFFFF:
+            raise TypeError(_NOT_A_TRANSACTION)
         value: Field
         if tag % 8 == 0:
             value = varint()
@@ -121,7 +124,10 @@ def parse_raw_data(raw_data_hex: str) -> RawData:
     trx_transfer = None
     if contract_type == _TRANSFER_CONTRACT_TYPE:
         transfer = _read_fields(_bytes(_read_fields(_bytes(contract, 2)), 2))
-        trx_transfer = (_bytes(transfer, 1).hex()[2:], _bytes(transfer, 2).hex()[2:], _integer(transfer, 3))
+        sender, receiver = _bytes(transfer, 1).hex(), _bytes(transfer, 2).hex()
+        if not all(re.fullmatch("41[0-9a-f]{40}", address) for address in (sender, receiver)):
+            raise TypeError(_NOT_A_TRANSACTION)
+        trx_transfer = (sender[2:], receiver[2:], _integer(transfer, 3))
     return RawData(
         expiration=_integer(raw, 8),
         ref_block_bytes=_bytes(raw, 1).hex(),

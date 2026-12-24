@@ -69,6 +69,8 @@ function readFields(data: Buffer): Fields {
   }
   while (position < data.length) {
     const tag = Number(varint())
+    // Protobuf for Java keeps only the low 32 bits of a tag. A longer one could show another amount here than on the chain.
+    if (tag < 8 || tag > 0xffffffff) throw new TypeError('raw_data_hex is not a TRON transaction')
     let value: bigint | Buffer
     if (tag % 8 === 0) {
       value = varint()
@@ -115,11 +117,11 @@ export function parseRawData(rawDataHex: string): RawData {
   let trxTransfer: RawData['trxTransfer'] = null
   if (type === TRANSFER_CONTRACT_TYPE) {
     const transfer = readFields(bytes(readFields(bytes(contract, 2)), 2))
-    trxTransfer = {
-      from: bytes(transfer, 1).toString('hex').slice(2),
-      to: bytes(transfer, 2).toString('hex').slice(2),
-      amount: integer(transfer, 3),
+    const [from, to] = [bytes(transfer, 1).toString('hex'), bytes(transfer, 2).toString('hex')]
+    if (![from, to].every((address) => /^41[0-9a-f]{40}$/.test(address))) {
+      throw new TypeError('raw_data_hex is not a TRON transaction')
     }
+    trxTransfer = { from: from.slice(2), to: to.slice(2), amount: integer(transfer, 3) }
   }
   return {
     expiration: Number(integer(raw, 8)),
