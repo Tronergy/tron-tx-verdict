@@ -83,20 +83,18 @@ function readFields(data: Buffer): Fields {
       }
     }
     const number = Math.floor(tag / 8)
-    fields.set(number, [...(fields.get(number) ?? []), value])
+    const values = fields.get(number)
+    if (values) values.push(value)
+    else fields.set(number, [value])
   }
   return fields
 }
 
-const last = (fields: Fields, number: number): bigint | Buffer | undefined => fields.get(number)?.at(-1)
-const integer = (fields: Fields, number: number): bigint => {
-  const value = last(fields, number)
-  return typeof value === 'bigint' ? value : 0n
-}
-const bytes = (fields: Fields, number: number): Buffer => {
-  const value = last(fields, number)
-  return Buffer.isBuffer(value) ? value : Buffer.alloc(0)
-}
+/** The last value of the right wire type counts. Protobuf treats a value of another wire type as an unknown field. */
+const integer = (fields: Fields, number: number): bigint =>
+  fields.get(number)?.findLast((value) => typeof value === 'bigint') ?? 0n
+const bytes = (fields: Fields, number: number): Buffer =>
+  fields.get(number)?.findLast((value) => Buffer.isBuffer(value)) ?? Buffer.alloc(0)
 
 export type RawData = {
   expiration: number

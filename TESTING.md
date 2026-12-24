@@ -41,3 +41,13 @@ Made on 24 December 2026, before the first release. The scripts are not in the r
 - 16,480 recorded answers with random changes: TypeScript and Python gave the same result each time, and no change turned another answer into `ok` or `expired_never_included`.
 - 12 failure stories against [tron-mock-node](https://github.com/Tronergy/tron-mock-node) over HTTP, in both languages.
 - 36 fresh mainnet cases on PublicNode, compared with values read from the blocks and logs by a separate script.
+
+## One-off checks of the third review
+
+Made on 24 December 2026, also before the first release. The scripts are not in the repository.
+
+- 810,000 random or broken `raw_data` encodings, read by both languages and by protobuf-java 3.25.8 with the `Tron.proto` of java-tron 4.8.3. TypeScript and Python gave the same result each time. If protobuf-java read a valid transfer with an amount above 0 that it writes back as the same bytes, this package showed the same transfer or refused it.
+- Two defects were found and fixed. A known field number with another wire type hid the real value, so a real TRX payment got `too_little`, `wrong_token` or `node_unavailable`. A transaction with 80,000 repeated fields blocked Node.js for 11 seconds or more.
+- One difference is left. Protobuf-java can read an amount written with 10 bytes as negative, and this package reads it as positive. It cannot be in a block, because java-tron refuses a transfer with an amount of 0 or less.
+- 5,586 mainnet transactions from 14 blocks on PublicNode: none was refused, and 1,692 TRX transfers and 1,154 USDT payments gave `ok`.
+- Mutation testing again for the changed `codec.ts`: 201 changes, 191 found. The other 10 change no answer about a transaction that can be in a block.

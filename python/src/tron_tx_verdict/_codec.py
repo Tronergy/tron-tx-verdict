@@ -94,14 +94,13 @@ def _read_fields(data: bytes) -> Dict[int, List[Field]]:
     return fields
 
 
+# The last value of the right wire type counts. Protobuf treats a value of another wire type as an unknown field.
 def _integer(fields: Dict[int, List[Field]], number: int) -> int:
-    value = fields.get(number, [0])[-1]
-    return value if isinstance(value, int) else 0
+    return next((value for value in reversed(fields.get(number, [])) if isinstance(value, int)), 0)
 
 
 def _bytes(fields: Dict[int, List[Field]], number: int) -> bytes:
-    value = fields.get(number, [b""])[-1]
-    return value if isinstance(value, bytes) else b""
+    return next((value for value in reversed(fields.get(number, [])) if isinstance(value, bytes)), b"")
 
 
 @dataclass(frozen=True)

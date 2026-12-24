@@ -39,6 +39,19 @@ test('node_unavailable tells which node failed and why, any other reason has no 
   assert.equal(await error('one node is behind'), undefined)
 })
 
+test('a transaction with 80,000 repeated fields does not block the process', async () => {
+  const large = buildTx({ expiration: 1_798_000_060_000, amount: 100, tail: '1864'.repeat(80_000) })
+  const ordinary = payments.find(({ name }) => name === 'TRX')
+  assert.ok(ordinary)
+  const nodes = Object.fromEntries(
+    Object.entries(ordinary.nodes).map(([url, node]) => [url, { ...node, tx: large, info: { ...node.info, id: large.txID } }]),
+  )
+  const start = performance.now()
+  const result = await verifyPayment({ ...ordinary.args, txid: large.txID, fetch: paymentFetch(nodes) })
+  assert.equal(result.reason, 'ok')
+  assert.ok(performance.now() - start < 3000)
+})
+
 test('transfers tell index, sender, receiver and amount', async () => {
   const both = payments.find(({ name }) => name === 'two transfers are summed and listed')
   const trx = payments.find(({ name }) => name === 'TRX')
