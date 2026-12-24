@@ -23,7 +23,8 @@ jobs:
         env: { PROPERTY_RUNS: "20000" }
       - run: npm pack
   python:
-    runs-on: ubuntu-latest
+    # Python 3.9 is not available for the newest Ubuntu image.
+    runs-on: ${{ matrix.python == '3.9' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
