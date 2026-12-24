@@ -289,7 +289,8 @@ test('over real HTTP: default fetch, 429 and a closed port', async () => {
     for await (const chunk of request) body += chunk
     const [status, text] = busy ? [429, 'busy'] : answer({ chain, solid: START + 8 }, request.url ?? '', JSON.parse(body))
     assert.equal(request.headers['content-type'], 'application/json')
-    response.writeHead(status).end(text)
+    // Without this, the last call can reuse a connection that the closing server ends, instead of finding a closed port.
+    response.writeHead(status, { connection: 'close' }).end(text)
   }
   const server = createServer(listener).listen(0)
   await new Promise((resolve) => server.once('listening', resolve))
