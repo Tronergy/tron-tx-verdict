@@ -13,7 +13,7 @@ It is read-only. It cannot sign, broadcast or hold keys. No API key, no runtime 
 
 ```sh
 # Node.js 22 or later
-npm install https://github.com/Tronergy/tron-tx-verdict/releases/download/v0.1.0/tron-tx-verdict-0.1.0.tgz
+npm install tron-tx-verdict
 
 # Python 3.9 or later
 pip install tron-tx-verdict
