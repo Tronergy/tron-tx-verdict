@@ -7,6 +7,8 @@ Programs often get these two wrong, and then they pay twice or credit money that
 - `payoutVerdict`: is the first payout final, still possible, or gone for good?
 - `verifyPayment`: is this transaction exactly the payment you expect?
 
+One common case: the transaction is in a block, but it ended with `OUT_OF_ENERGY`. Then no USDT moved, and the burned TRX is gone. In December 2026 a USDT transfer needs 64,285 energy if the recipient holds USDT and 130,285 if it holds none. Without energy that is 6.4285 or 13.0285 TRX, plus up to 0.345 TRX for bandwidth. Check the sender for this before you build a second payment. `npx tron-usdt-fee RECIPIENT` asks a public node for the number.
+
 It is read-only. It cannot sign, broadcast or hold keys. No API key, no runtime dependencies.
 
 ## Install
@@ -190,7 +192,7 @@ The release gate is a property test: over random block schedules, missed slots, 
 
 [Tronergy](https://tronergy.io) makes this package. We rent TRON energy. The package works fully without us and never calls our servers. It is not an official TRON or Tether project.
 
-Renting energy does not change any answer here. It helps in one case: the sender has too little energy and too little TRX to pay for the call, which ends in `OUT_OF_ENERGY`. It does not help if the `fee_limit` is too low, because the limit counts rented energy too ([source](https://github.com/tronprotocol/java-tron/blob/d0c6f76fc811345e82d0567b61f4528156345ab5/actuator/src/main/java/org/tron/core/actuator/VMActuator.java#L601-L622)). If you send a few transfers from a wallet that holds TRX, just let the network burn the fee.
+Renting energy does not change any answer here. It helps in one case: the sender has too little energy and too little TRX to pay for the call, which ends in `OUT_OF_ENERGY`. Energy is sold as 65,000 or 131,000 for one USDT transfer. It does not help if the `fee_limit` is too low, because the limit counts rented energy too ([source](https://github.com/tronprotocol/java-tron/blob/d0c6f76fc811345e82d0567b61f4528156345ab5/actuator/src/main/java/org/tron/core/actuator/VMActuator.java#L601-L622)). If you send a few transfers from a wallet that holds TRX, just let the network burn the fee.
 
 More: [docs.tronergy.io](https://docs.tronergy.io) · [tron-usdt-fee](https://github.com/Tronergy/tron-usdt-fee), the cost of one USDT transfer.
 
