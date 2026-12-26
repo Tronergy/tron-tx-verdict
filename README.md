@@ -1,5 +1,7 @@
 # tron-tx-verdict
 
+English | [简体中文](https://github.com/Tronergy/tron-tx-verdict/blob/main/README.zh-CN.md)
+
 **The TRON broadcast was successful, but the transaction is not found in any block. Is it safe to send again?** And the other side: **this USDT (TRC-20) transaction exists, but did it really pay me?**
 
 Programs often get these two wrong, and then they pay twice or credit money that never came. This package reads public TRON nodes and gives one clear answer. If there is any doubt, the answer is `unknown`.
