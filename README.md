@@ -19,6 +19,8 @@ npm install tron-tx-verdict
 pip install tron-tx-verdict
 ```
 
+The npm package is ESM only. In a CommonJS file, `require('tron-tx-verdict')` works from Node.js 22.12, and `await import('tron-tx-verdict')` always works.
+
 Both give the same results. The Python names are in the [Python README](https://github.com/Tronergy/tron-tx-verdict/blob/main/python/README.md).
 
 ## Example
