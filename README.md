@@ -1,6 +1,6 @@
 # tron-tx-verdict
 
-English | [简体中文](https://github.com/Tronergy/tron-tx-verdict/blob/main/README.zh-CN.md)
+English | [简体中文](https://github.com/Tronergy/tron-tx-verdict/blob/main/README.zh-CN.md) | [Русский](https://github.com/Tronergy/tron-tx-verdict/blob/main/README.ru.md)
 
 **The TRON broadcast was successful, but the transaction is not found in any block. Is it safe to send again?** And the other side: **this USDT (TRC-20) transaction exists, but did it really pay me?**
 

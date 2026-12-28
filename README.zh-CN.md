@@ -1,6 +1,6 @@
 # tron-tx-verdict
 
-[English](README.md) | 简体中文
+[English](README.md) | 简体中文 | [Русский](README.ru.md)
 
 **TRON 广播成功了，但在任何区块里都查不到这笔交易，可以重新发送吗？** 反过来：**这笔 USDT（TRC-20）交易确实存在，但钱真的到账了吗？**
 
